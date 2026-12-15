@@ -1,5 +1,5 @@
 
-name: Check Android Project
+name: Inspect Gradle Configuration
 
 on:
   workflow_dispatch:
@@ -8,19 +8,19 @@ jobs:
   inspect:
     runs-on: ubuntu-latest
     steps:
-      - name: Download repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Check uploaded ZIP
+      - name: Extract project
         run: |
-          echo "Repository files:"
-          ls -la
-          echo "ZIP contents:"
-          unzip -l RoomManagerAndroid_Source.zip
-          echo "Checking for Gradle files:"
-          mkdir extracted
           unzip -q RoomManagerAndroid_Source.zip -d extracted
-          find extracted -maxdepth 6 -type f \
-            \( -name gradlew -o -name build.gradle \
-            -o -name build.gradle.kts -o -name settings.gradle \
-            -o -name settings.gradle.kts \) -print
+          cd extracted/RoomManagerAndroid
+          echo "PROJECT FILES"
+          find . -maxdepth 3 -type f | sort
+          echo "ROOT BUILD FILE"
+          cat build.gradle
+          echo "APP BUILD FILE"
+          cat app/build.gradle
+          echo "SETTINGS FILE"
+          cat settings.gradle
+          echo "GRADLE WRAPPER SETTINGS"
+          cat gradle/wrapper/gradle-wrapper.properties || true
